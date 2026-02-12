@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <style>
+  body {
+    font-family: sans-serif;
+    margin: 20px;
+    background-color: #f4f4f4;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+}
+
+form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input, button {
+    padding: 10px;
+    flex: 1;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+  </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inventory Management System</h1>
+
+        <!-- Add Item Form -->
+        <form id="inventory-form">
+            <input type="text" id="product-name" placeholder="Product Name" required>
+            <input type="number" id="quantity" placeholder="Quantity" required>
+            <button type="submit">Add Item</button>
+        </form>
+
+        <!-- Inventory List -->
+        <table id="inventory-table">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Quantity</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="inventory-list">
+                <!-- Inventory items will be inserted here by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script src="script.js">
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('inventory-form');
+    const inventoryList = document.getElementById('inventory-list');
+    let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+
+    function renderInventory() {
+        inventoryList.innerHTML = '';
+        inventory.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.quantity}</td>
+                <td><button class="delete-btn" onclick="deleteItem(${index})">Delete</button></td>
+            `;
+            inventoryList.appendChild(row);
+        });
+    }
+
+    function addItem(e) {
+        e.preventDefault();
+        const productName = document.getElementById('product-name').value;
+        const quantity = document.getElementById('quantity').value;
+
+        if (productName && quantity) {
+            inventory.push({ name: productName, quantity: parseInt(quantity) });
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+            renderInventory();
+            form.reset();
+        }
+    }
+
+    // Function made global to be accessible from inline HTML onclick
+    window.deleteItem = function(index) {
+        inventory.splice(index, 1);
+        localStorage.setItem('inventory', JSON.stringify(inventory));
+        renderInventory();
+    }
+
+    form.addEventListener('submit', addItem);
+    renderInventory();
+});
+  </script>
+</body>
+</html>
